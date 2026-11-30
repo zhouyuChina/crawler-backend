@@ -7,6 +7,7 @@ import {
   Delete,
   Body,
   Param,
+  Query,
   Res,
   HttpCode,
   UseGuards,
@@ -54,6 +55,13 @@ export class CrawlProfileController {
   @Get('page')
   getPage(@Res() res: Response) {
     res.sendFile(join(process.cwd(), 'public', 'crawl-profiles.html'));
+  }
+
+  // ──── 插件自动登录:按页面 URL 匹配 enabled profile 返回凭据 ────
+  // 注意:必须声明在 @Get(':id') 之前,否则会被 :id 路由吞掉
+  @Get('plugin-credentials')
+  getPluginCredentials(@Query('url') url: string) {
+    return this.service.findCredentialsForUrl(url);
   }
 
   // ──── 管理员登录 ────

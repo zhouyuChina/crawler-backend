@@ -37,6 +37,42 @@ export class CrawlProfileService {
     return profiles.map((p) => this.sanitize(p));
   }
 
+  /**
+   * 插件自动登录用:按页面 URL 的 origin 匹配 enabled profile,返回明文凭据。
+   * 与 /api/plugin/* 一样面向本地浏览器插件,不走 admin session。
+   */
+  async findCredentialsForUrl(pageUrl: string): Promise<{
+    matched: boolean;
+    profileName?: string;
+    username?: string;
+    password?: string;
+  }> {
+    if (!pageUrl) return { matched: false };
+    let origin: string;
+    try {
+      origin = new URL(pageUrl).origin;
+    } catch {
+      return { matched: false };
+    }
+
+    const profiles = await this.repo.find({ where: { enabled: true } });
+    const hit = profiles.find((p) => {
+      try {
+        return new URL(p.baseUrl).origin === origin;
+      } catch {
+        return false;
+      }
+    });
+    if (!hit) return { matched: false };
+
+    return {
+      matched: true,
+      profileName: hit.name,
+      username: hit.username,
+      password: hit.password,
+    };
+  }
+
   async findOne(id: string): Promise<CrawlProfile> {
     const p = await this.repo.findOne({ where: { id } });
     if (!p) throw new NotFoundException(`CrawlProfile ${id} not found`);
