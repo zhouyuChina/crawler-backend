@@ -64,6 +64,13 @@ export class CrawlProfileController {
     return this.service.findCredentialsForUrl(url);
   }
 
+  // ──── 插件轮询:返回 enabled profile 的认证状态,供插件驱动恢复 ────
+  @Get('plugin-auth-status')
+  async getPluginAuthStatus() {
+    const profiles = await this.service.findEnabledAuthStatus();
+    return { profiles };
+  }
+
   // ──── 管理员登录 ────
 
   @Post('login')

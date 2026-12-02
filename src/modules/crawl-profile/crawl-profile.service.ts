@@ -73,6 +73,24 @@ export class CrawlProfileService {
     };
   }
 
+  /** 插件轮询用:enabled profile 的认证状态(不含敏感信息) */
+  async findEnabledAuthStatus(): Promise<
+    Array<{
+      name: string;
+      baseUrl: string;
+      authStatus: string;
+      lastError: string | null;
+    }>
+  > {
+    const profiles = await this.repo.find({ where: { enabled: true } });
+    return profiles.map((p) => ({
+      name: p.name,
+      baseUrl: p.baseUrl,
+      authStatus: p.authStatus,
+      lastError: p.lastError,
+    }));
+  }
+
   async findOne(id: string): Promise<CrawlProfile> {
     const p = await this.repo.findOne({ where: { id } });
     if (!p) throw new NotFoundException(`CrawlProfile ${id} not found`);
